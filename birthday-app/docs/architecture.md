@@ -1,6 +1,6 @@
 # Birthday App: architecture
 
-**Status: draft, 1 December 2026.** Items marked **OPEN** are decisions still to make. Once one is made, write the answer in and remove the marker.
+**Status: agreed, 1 December 2026.** The open questions are decided (decisions 7 to 9). Charts and styling are deliberately left until the pages that need them.
 
 ## Contents
 
@@ -114,8 +114,8 @@ The app's database login gets **read-only** access (`SELECT` on schema `bday` on
 
 ### Things to watch in the data
 
-- **Dates are US dates.** "Tonight" in Sydney is usually the previous US date. **OPEN:** does the app show US dates (simplest, and it's what the NBA uses) or the viewer's local date?
-- **29 February birthdays.** Decide whether they count on 28 Feb or 1 Mar in non-leap years. **OPEN.**
+- **Dates are US dates.** "Tonight" in Sydney is usually the previous US date. The app shows the US date everywhere and labels it as such ("Games on 1 Dec, US date"); see decision 7.
+- **29 February birthdays.** In non-leap years they count on 1 March (decision 8). This logic lives in one tested place, with unit tests for both leap and non-leap years. (No player in `dbo.player` had a 29 Feb birthday on 1 Dec 2026, but new players join every season.)
 - **Small samples.** A player has at most one birthday game a season, and most seasons none. The leaderboard needs a minimum number of birthday games and should show the sample size next to each player.
 - **Birth month bias.** `dbo.player` holds mostly current players (627), not every player in history, which is too few to say much about the relative age effect. Version 1 shows the chart with that caveat. Loading all historical players is in [Later](#later).
 
@@ -142,7 +142,7 @@ FastAPI, with every response described by a Pydantic model. The automatic docs a
 - Every query uses bind parameters, never strings glued together (that's how SQL injection happens).
 - Settings come from environment variables (`BDAY_DB_SERVER`, `BDAY_DB_NAME`, ...) with a `.env` file locally that is never committed.
 
-**OPEN:** how to connect: `pyodbc` with SQLAlchemy Core (like the existing pipeline), or `aioodbc` with async queries? Recommendation: SQLAlchemy Core with plain SQL. It's simpler, you already know it, and these queries are fast.
+**Database access:** SQLAlchemy Core over `pyodbc`, writing plain SQL with `text()` and `:name` bind parameters, and plain `def` endpoints rather than `async def` (decision 9).
 
 ---
 
@@ -163,8 +163,8 @@ React and TypeScript, created with Vite.
 - **Routing:** React Router. The state that matters lives in the URL, so links can be shared and refreshing keeps your place.
 - **Fetching data:** start with plain `fetch` and `useEffect` to learn how it works, then switch to TanStack Query (caching, loading and error states).
 - **Types:** generated from the API's OpenAPI schema with `openapi-typescript`, so the Python and TypeScript sides can't drift apart.
-- **Charts:** Recharts. **OPEN:** confirm once you reach the birth month page.
-- **Styling:** plain CSS modules to start. **OPEN:** whether to add a component library later.
+- **Charts:** Recharts, to confirm when building the leaderboard or birth month page (step 4 or 6).
+- **Styling:** plain CSS modules to start; whether to add a component library is decided after step 3, once there's a real page to judge.
 - **Strict TypeScript:** `"strict": true`, and no `any`.
 
 ---
@@ -201,6 +201,9 @@ A short record of each important decision and the reason for it. Add to this lis
 | 4 | App SQL lives in its own `bday` schema; the API reads only views | Protects the app from pipeline changes; clear ownership | Querying `dbo` tables directly |
 | 5 | Read-only database login for the API | A bug in the API can't change data | Using the same login as the pipeline |
 | 6 | Never call the NBA API in a request or in CI | Slow, rate-limited, blocked from cloud IPs | Calling it live with caching |
+| 7 | Show games by US date, labelled "US date" | One date that means the same thing to every viewer wherever they are, matching nba.com and box scores; no time-zone conversion code to get wrong | Converting to the viewer's local date (feels natural, but one NBA date can split across two local dates) |
+| 8 | 29 Feb birthdays count on 1 March in non-leap years | 1 March is the first day they've completed another year; it keeps them in every season's data | 28 Feb; counting only in leap years (even smaller samples) |
+| 9 | SQLAlchemy Core + pyodbc, plain SQL, synchronous endpoints | Connection pooling and safe bind parameters built in; already familiar from the pipeline; traffic is small, so async isn't needed | Plain pyodbc (rebuild pooling yourself); async with aioodbc (harder, less mature) |
 
 ---
 
