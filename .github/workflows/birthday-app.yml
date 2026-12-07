@@ -2,9 +2,6 @@ name: birthday-app
 
 on:
   pull_request:
-    paths:
-      - "birthday-app/**"
-      - ".github/workflows/birthday-app.yml"
   push:
     branches: [main]
     paths:
