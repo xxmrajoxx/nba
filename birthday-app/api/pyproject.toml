@@ -11,8 +11,14 @@ dependencies = [
 dev = [
     "pytest>=9.2",
     "httpx2>=2.18",
+    "ruff>=0.17",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
