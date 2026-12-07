@@ -5,6 +5,8 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.165",
     "uvicorn>=0.55",
+    "sqlalchemy>=2.1",
+    "pyodbc>=5.5",
 ]
 
 [project.optional-dependencies]
