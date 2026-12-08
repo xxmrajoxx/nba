@@ -1,8 +1,8 @@
-from typing import Annotated
-from fastapi import FastAPI, Query, HTTPException
-from fastapi.responses import JSONResponse
 from datetime import date
+from typing import Annotated
 
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import JSONResponse
 
 from app import db
 
