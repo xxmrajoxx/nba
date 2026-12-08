@@ -95,7 +95,7 @@ The CI workflow lives at the repo root in `.github/workflows/birthday-app.yml`, 
 
 | Table | Key columns we use | Notes |
 |---|---|---|
-| `dbo.player` | `player_id`, `full_name`, `birthdate`, `team_id`, `position`, `is_active` | 627 players, all with birthdates |
+| `dbo.player` | `player_id`, `full_name`, `birthdate`, `team_id`, `position`, `is_active` | 628 players on 8 Dec 2026, all with birthdates |
 | `dbo.player_game_log` | `player_id`, `game_id`, `season`, `season_type`, `game_date`, `pts`, `reb`, `ast`, `minutes`, `ts_pct` | 2017-18 onwards |
 | `dbo.schedule` | `game_id`, `game_date`, `game_datetime_est`, `home_team_tricode`, `away_team_tricode`, `game_status_text` | Includes the current season's future games |
 | `dbo.team` | `team_id`, team names | For display |
@@ -115,7 +115,7 @@ The app's database login gets **read-only** access (`SELECT` on schema `bday` on
 ### Things to watch in the data
 
 - **Dates are US dates.** "Tonight" in Sydney is usually the previous US date. The app shows the US date everywhere and labels it as such ("Games on 1 Dec, US date"); see decision 7.
-- **29 February birthdays.** In non-leap years they count on 1 March (decision 8). This logic lives in one tested place, with unit tests for both leap and non-leap years. (No player in `dbo.player` had a 29 Feb birthday on 1 Dec 2026, but new players join every season.)
+- **29 February birthdays.** In non-leap years they count on 1 March (decision 8). This logic lives in one tested place, with unit tests for both leap and non-leap years. (No player in `dbo.player` had a 29 Feb birthday on 1 Dec 2026. On 7 Dec the daily load added Tyrese Haliburton, born 29 Feb 2000, so this rule now matters for a real player.)
 - **Small samples.** A player has at most one birthday game a season, and most seasons none. The leaderboard needs a minimum number of birthday games and should show the sample size next to each player.
 - **Birth month bias.** `dbo.player` holds mostly current players (627), not every player in history, which is too few to say much about the relative age effect. Version 1 shows the chart with that caveat. Loading all historical players is in [Later](#later).
 
@@ -140,7 +140,7 @@ FastAPI, with every response described by a Pydantic model. The automatic docs a
 - Dates are ISO 8601 (`2026-12-01`), and birthdays are `MM-DD`.
 - Errors return a status code with a JSON body: `404` when a player doesn't exist, `422` for bad input (FastAPI does this automatically), and `503` when the database is down.
 - Every query uses bind parameters, never strings glued together (that's how SQL injection happens).
-- Settings come from environment variables (`BDAY_DB_SERVER`, `BDAY_DB_NAME`, ...) with a `.env` file locally that is never committed.
+- Settings come from environment variables. The database connection string is `BDAY_DATABASE_URL`; without it, the API uses the local `nba` database with Windows authentication. Secrets never go in the code or in git.
 
 **Database access:** SQLAlchemy Core over `pyodbc`, writing plain SQL with `text()` and `:name` bind parameters, and plain `def` endpoints rather than `async def` (decision 9).
 
