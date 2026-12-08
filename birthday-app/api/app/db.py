@@ -22,6 +22,7 @@ def database_is_up() -> bool:
     except Exception:
         return False
 
+
 def players_born_on(month: int, day: int) -> list[dict]:
     with get_engine().connect() as conn:
         result = conn.execute(

@@ -15,6 +15,7 @@ def health() -> JSONResponse:
         return JSONResponse({"status": "ok", "database": "ok"})
     return JSONResponse({"status": "error", "database": "down"}, status_code=503)
 
+
 def parse_birthday(birthday: str) -> tuple[int, int]:
     """Turn "MM-DD" into (month, day), or answer 422 if that day never exists."""
     try:
@@ -25,9 +26,8 @@ def parse_birthday(birthday: str) -> tuple[int, int]:
         ) from None
     return parsed.month, parsed.day
 
+
 @app.get("/players")
 def players(birthday: Annotated[str, Query(pattern=r"^\d{2}-\d{2}$")]) -> list[dict]:
     month, day = parse_birthday(birthday)
     return db.players_born_on(month, day)
-
-
