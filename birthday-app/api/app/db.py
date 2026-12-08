@@ -21,3 +21,15 @@ def database_is_up() -> bool:
         return True
     except Exception:
         return False
+
+def players_born_on(month: int, day: int) -> list[dict]:
+    with get_engine().connect() as conn:
+        result = conn.execute(
+            text(
+                "SELECT player_id, full_name, birthdate FROM dbo.player "
+                "WHERE MONTH(birthdate) = :month AND DAY(birthdate) = :day "
+                "ORDER BY full_name"
+            ),
+            {"month": month, "day": day},
+        )
+        return [dict(row) for row in result.mappings()]

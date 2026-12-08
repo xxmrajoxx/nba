@@ -26,3 +26,4 @@ def test_health_503_when_database_is_down(monkeypatch):
 
     assert response.status_code == 503
     assert response.json() == {"status": "error", "database": "down"}
+
