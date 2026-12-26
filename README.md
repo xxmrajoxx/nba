@@ -8,6 +8,10 @@ Everything runs on your own machine: Python fetches the data, SQL Server stores 
 
 New to the code? [ETL_GUIDE.md](ETL_GUIDE.md) explains how the pipeline works step by step, with diagrams. [ROADMAP.md](ROADMAP.md) covers what comes next, and [DATA_LOADS.md](DATA_LOADS.md) records what data is loaded and what to run next. The model has its own guide in [src/models/README.md](src/models/README.md), and the local app in [app/README.md](app/README.md).
 
+**Separate project in this repo:** [birthday-app/](birthday-app/README.md) is a FastAPI (and later React) app built from scratch on top of the same database. It never imports code from `src/` or `app/`.
+
+**Predictor:** [predictor/](predictor/README.md) uses XGBoost and other models to predict each upcoming game (team points, shots by type, rebounds, pace, winner) and flag players likely to under-perform, with a Streamlit app (`.venv\Scripts\streamlit run predictor\app.py`).
+
 ## How it fits together
 
 ```
@@ -262,6 +266,8 @@ nba/
 │   ├── queries.py                 every SQL query the app runs
 │   └── model_results.py           reads the model results from outputs/
 ├── .streamlit/config.toml         app settings: localhost only, no usage statistics
+├── birthday-app/                  separate FastAPI app on the same database (see its README)
+├── predictor/                     game and player predictions with XGBoost, and its Streamlit app
 ├── data/                          Parquet snapshot for the app (export job), not committed yet
 ├── sql/
 │   ├── 01_schema.sql              tables, schemas, indexes

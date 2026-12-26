@@ -2,7 +2,7 @@
 
 A record of which data has been loaded into the `nba` database, what is missing, and the commands to run next. **Update the "Last checked" date, the coverage tables and the load log after every load.** The [coverage queries](#check-coverage-yourself) at the bottom produce every number on this page.
 
-**Last checked: 5 December 2026, 20:20 (Sydney time).**
+**Last checked: 24 December 2026, 21:25 (Sydney time).**
 
 ## Contents
 
@@ -21,12 +21,13 @@ A record of which data has been loaded into the `nba` database, what is missing,
 | Table | Loaded | Last loaded |
 |---|---|---|
 | `dbo.team` | All 30 teams | 11 Oct 2026 |
-| `dbo.player` | 628 players, 527 active, all with birthdates | 5 Dec 2026 |
-| `dbo.schedule` | 2017-18 to 2025-26, and 2026-27 (full season schedule) | 5 Dec 2026 |
-| `dbo.player_game_log` | 2017-18 to 2025-26 (regular season + playoffs), 2026-27 to **4 Dec 2026** (US date) | 5 Dec 2026 |
-| `dbo.player_game_usage` | Same as the game log (one row per game-log row) | 5 Dec 2026 |
-| `dbo.team_game_log` | Same seasons as the game log | 5 Dec 2026 |
-| `dbo.player_game_tracking` | 2025-26 complete; 2026-27 to 4 Dec 2026 (distance, passing and touches to 3 Dec); 3 test dates in 2017-18 | 5 Dec 2026 |
+| `dbo.player` | 628 players, 527 active, all with birthdates | 24 Dec 2026 |
+| `dbo.schedule` | 2017-18 to 2025-26, and 2026-27 (full season schedule) | 24 Dec 2026 |
+| `dbo.player_game_log` | 2017-18 to 2025-26 (regular season + playoffs), 2026-27 to **23 Dec 2026** (US date) | 24 Dec 2026 |
+| `dbo.player_game_usage` | Same as the game log (one row per game-log row) | 24 Dec 2026 |
+| `dbo.team_game_log` | Same seasons as the game log | 24 Dec 2026 |
+| `dbo.team_game_scoring` | **New.** Same as the team game log (one row per team-log row): second-chance, paint, fast-break points and shot mix, for the predictor | 24 Dec 2026 |
+| `dbo.player_game_tracking` | 2025-26 complete; 2026-27 to 23 Dec 2026 (23 Dec pending); 3 test dates in 2017-18 | 24 Dec 2026 |
 
 **Missing entirely:** preseason games (any season), and tracking for 2017-18 to 2024-25.
 
@@ -51,7 +52,7 @@ Times in `etl.job_run` are UTC, 11 hours behind Sydney (AEDT): a job finishing a
 | 2023-24 | 19,014 rows, 1,230 games | 1,357 rows, 82 games | 24 Oct 2023 | 17 Jun 2024 |
 | 2024-25 | 21,545 rows, 1,230 games | 1,682 rows, 84 games | 22 Oct 2024 | 22 Jun 2025 |
 | 2025-26 | 24,502 rows, 1,230 games | 1,836 rows, 85 games | 21 Oct 2025 | 13 Jun 2026 |
-| 2026-27 | 7,220 rows, 327 games | (not started) | 20 Oct 2026 | **4 Dec 2026** |
+| 2026-27 | 9,956 rows, 452 games | (not started) | 20 Oct 2026 | **23 Dec 2026** |
 
 Rows are player-games for **players in `dbo.player`** (today's active players plus anyone previously loaded), not every player in the league. Older seasons therefore have fewer rows: only the players still around today. 2019-20 and 2020-21 have fewer games because of COVID-shortened seasons.
 
@@ -68,7 +69,7 @@ Rows are player-games for **players in `dbo.player`** (today's active players pl
 | 2023-24 | 20,371 | 20,371 | 2,624 | 1,396 | 0 | 0 of 204 |
 | 2024-25 | 23,227 | 23,227 | 2,628 | 1,400 | 0 | 0 of 210 |
 | 2025-26 | 26,338 | 26,338 | 2,630 | 1,400 | 26,338 | 208 of 208 |
-| 2026-27 | 7,220 | 7,220 | 654 | 1,297 (whole season) | 7,220 | 43 of 44 |
+| 2026-27 | 9,956 | 9,956 | 904 | 1,298 (whole season) | 9,956 | 60 of 61 |
 
 Usage rows should always equal game log rows. Team rows are 2 per game across all teams, so they don't depend on `dbo.player`.
 
@@ -98,7 +99,11 @@ Usage rows should always equal game log rows. Team rows are 2 per game across al
 | 1 Dec 2026 | 159 | Loaded 3 Dec |
 | 2 Dec 2026 | 229 | Loaded 5 Dec |
 | 3 Dec 2026 | 65 | Loaded 5 Dec |
-| 4 Dec 2026 | (pending) | Hustle and starters saved (38 rows); distance, passing and touches not published yet |
+| 4 Dec 2026 | 38 | Loaded 7 Dec |
+| 5 Dec 2026 | 49 | Loaded 7 Dec |
+| 6 Dec 2026 | 154 | Loaded 24 Dec |
+| 7 to 22 Dec 2026 | 2,190 | 14 dates (no games on 9 and 11 Dec), all loaded 24 Dec: 93, 42, 286, 177, 129, 244, 42, 302, 60, 250, 79, 205, 220, 61 |
+| 23 Dec 2026 | (pending) | Not published yet |
 
 ---
 
@@ -108,7 +113,7 @@ In priority order.
 
 | Gap | Why it matters | Command | Time |
 |---|---|---|---|
-| **Tracking for 4 Dec 2026** | Distance, passing and touches missing for 38 rows until the NBA publishes them (a day or two after the games) | `run_job.py tracking --season 2026-27` (retries automatically) | Under a minute |
+| **Tracking for 23 Dec 2026** | Distance, passing and touches missing until the NBA publishes them (a day or two after the games) | `run_job.py tracking --season 2026-27` (retries automatically) | Under a minute |
 | **Tracking 2017-18 to 2024-25** | More games for the tracking stats in the models (they currently rest on 2025-26 and 2026-27 only) | `run_job.py tracking` | About 3.5 hours, resumable |
 | **Preseason** | October birthdays (e.g. Josh Giddey, 10 Oct) only ever fall in the preseason | Needs a code change: add `"Pre Season"` to `SEASON_TYPES` in `src/config.py` | |
 | **2016-17 and earlier** | Optional. Only a few players still active | `game_logs --backfill`, etc. | |
@@ -133,8 +138,8 @@ In priority order.
 
 | Copy | Last refreshed | Covers | Refresh with |
 |---|---|---|---|
-| Parquet snapshot for the app (`data/`) | 5 Dec 2026, 20:18 | Tables as of then (to 4 Dec 2026), 11 files including usage and tracking for the Game logs page | `run_job.py export` |
-| Model results (`outputs/`) | 5 Dec 2026, 20:20 | 136,377 regular-season games, 572 players, 2017-18 to 2026-27; 15 stats including tracking | `src\models\run_models.py` |
+| Parquet snapshot for the app (`data/`) | 7 Dec 2026, 22:00 | Tables as of then (to 6 Dec 2026), 11 files including usage and tracking for the Game logs page | `run_job.py export` |
+| Model results (`outputs/`) | 7 Dec 2026, 22:01 | 136,580 regular-season games, 573 players, 2017-18 to 2026-27; 15 stats including tracking | `src\models\run_models.py` |
 
 The exact times are in `data/manifest.json` and `outputs/model_info.json`.
 
@@ -146,6 +151,8 @@ Newest first. Add a row for every load.
 
 | Date (Sydney) | What was run | Result |
 |---|---|---|
+| 24 Dec 2026 | `players`, `schedule`, `game_logs`, `usage`, `team_logs`, `tracking`, all `--season 2026-27`; **new** `team_scoring --loaded` (all 10 seasons); then `export` and `run_models.py`; then `predictor\run.py all` | Caught up 17 days (last load 7 Dec): 7 to 23 Dec (US dates), 116 games, 2,533 player rows. Season total 452 games, 9,956 player rows, none of the played games missing. Tracking for 6 to 22 Dec completed (15 dates); 23 Dec pending. New table `dbo.team_game_scoring`: 23,910 rows, matching `dbo.team_game_log`. Players unchanged at 628, active 526 to 527. No failed jobs. Birthday models: 0 of 45 estimates significant. Predictor trained and predicted 13 games (25-27 Dec) |
+| 7 Dec 2026 | `players`, `schedule`, `game_logs`, `usage`, `team_logs`, `tracking`, all `--season 2026-27`; then `export` and `run_models.py` | Caught up 2 days (last load 5 Dec): 5 and 6 Dec (US dates), 9 games, 203 player rows. Season total 336 games, 7,423 player rows, none of the played games missing. Tracking for 4 and 5 Dec completed (2 dates, 87 rows); 6 Dec pending. Players unchanged at 628 (all with birthdates), active 527 to 526. 2026-27 schedule rows 1,297 to 1,298. No failed jobs. Models: 0 of 45 estimates significant |
 | 5 Dec 2026 | `players`, `schedule`, `game_logs`, `usage`, `team_logs`, `tracking`, all `--season 2026-27`; then `export` and `run_models.py` | Caught up 2 days (last load 3 Dec): 3 and 4 Dec (US dates), 5 games, 103 player rows. Season total 327 games, 7,220 player rows, none of the played games missing. Tracking for 2 and 3 Dec completed (2 dates, 294 rows); 4 Dec pending. Players unchanged at 628 (all with birthdates), 527 active. 2026-27 schedule rows 1,296 to 1,297. No failed jobs. Models: 0 of 45 estimates significant |
 | 3 Dec 2026 | `players`, `schedule`, `game_logs`, `usage`, `team_logs`, `tracking`, all `--season 2026-27`; then `export` and `run_models.py` | Caught up 3 days (last load 30 Nov): 30 Nov to 2 Dec (US dates), 26 games, 536 player rows. Season total 322 games, 7,117 player rows, none of the played games missing. Tracking for 29 Nov to 1 Dec completed (3 dates, 515 rows); 2 Dec pending. Players 627 to 628 (all with birthdates), still 527 active. No failed jobs. Models: 0 of 45 estimates significant |
 | 30 Nov 2026 | `players`, `schedule`, `game_logs`, `usage`, `team_logs`, `tracking`, all `--season 2026-27`; then `export` and `run_models.py` | Caught up 19 days (last load 11 Nov): 11 to 29 Nov (US dates), 136 games, 2,961 player rows. Season total 296 games, 6,581 player rows, none of the played games missing. No games on 26 Nov (Thanksgiving). Tracking for 10 to 28 Nov completed (18 dates, 2,894 rows); 29 Nov pending. Players 624 to 627 (all with birthdates), active 521 to 527. 2026-27 schedule rows 1,274 to 1,296. No failed jobs. Models: 0 of 45 estimates significant |
@@ -174,9 +181,11 @@ All commands run from the project folder: `C:\Users\andre\PycharmProjects\ajo\nb
 .venv\Scripts\python.exe src\run_job.py game_logs
 .venv\Scripts\python.exe src\run_job.py usage
 .venv\Scripts\python.exe src\run_job.py team_logs
+.venv\Scripts\python.exe src\run_job.py team_scoring
 .venv\Scripts\python.exe src\run_job.py tracking --season 2026-27
 .venv\Scripts\python.exe src\run_job.py export
 .venv\Scripts\python.exe src\models\run_models.py
+.venv\Scripts\python.exe predictor\run.py predict      # use `all` instead of `predict` about once a week, to retrain
 ```
 
 - With no season option, the season jobs load the **current season** (2026-27). They re-download it whole and upsert, so missing a few days is fine: one run catches up.
