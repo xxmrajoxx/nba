@@ -309,3 +309,39 @@ GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_team_game_log_team_date')
 CREATE INDEX ix_team_game_log_team_date ON dbo.team_game_log (team_id, game_date);
 GO
+
+-- Where each team's points came from, per game (the API's team "Misc" and "Scoring" stat sets).
+-- Joins to dbo.team_game_log on (team_id, game_id). opp_* columns are what the opponent scored that way.
+IF OBJECT_ID('dbo.team_game_scoring') IS NULL
+CREATE TABLE dbo.team_game_scoring (
+    team_id             INT      NOT NULL,
+    game_id             CHAR(10) NOT NULL,
+    -- points by type (Misc)
+    pts_off_tov         SMALLINT NULL,
+    pts_2nd_chance      SMALLINT NULL,
+    pts_fb              SMALLINT NULL,   -- fast break
+    pts_paint           SMALLINT NULL,
+    opp_pts_off_tov     SMALLINT NULL,
+    opp_pts_2nd_chance  SMALLINT NULL,
+    opp_pts_fb          SMALLINT NULL,
+    opp_pts_paint       SMALLINT NULL,
+    -- shot and points mix (Scoring), shares from 0 to 1
+    pct_fga_2pt      FLOAT NULL,
+    pct_fga_3pt      FLOAT NULL,
+    pct_pts_2pt      FLOAT NULL,
+    pct_pts_2pt_mr   FLOAT NULL,   -- mid-range
+    pct_pts_3pt      FLOAT NULL,
+    pct_pts_fb       FLOAT NULL,
+    pct_pts_ft       FLOAT NULL,
+    pct_pts_off_tov  FLOAT NULL,
+    pct_pts_paint    FLOAT NULL,
+    pct_ast_2pm      FLOAT NULL,
+    pct_uast_2pm     FLOAT NULL,
+    pct_ast_3pm      FLOAT NULL,
+    pct_uast_3pm     FLOAT NULL,
+    pct_ast_fgm      FLOAT NULL,
+    pct_uast_fgm     FLOAT NULL,
+    updated_at       DATETIME2(0) NOT NULL CONSTRAINT df_team_scoring_updated DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT pk_team_game_scoring PRIMARY KEY (team_id, game_id)
+);
+GO
