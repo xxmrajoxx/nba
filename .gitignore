@@ -15,3 +15,6 @@ data/
 
 # Predictor: trained models are rebuilt by `predictor/run.py train` (outputs/ is ignored above)
 predictor/models/
+
+# Totals model: trained models are rebuilt by `totals/run.py train`
+totals/models/
