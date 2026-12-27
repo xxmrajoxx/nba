@@ -12,6 +12,8 @@ New to the code? [ETL_GUIDE.md](ETL_GUIDE.md) explains how the pipeline works st
 
 **Predictor:** [predictor/](predictor/README.md) uses XGBoost and other models to predict each upcoming game (team points, shots by type, rebounds, pace, winner) and flag players likely to under-perform, with a Streamlit app (`.venv\Scripts\streamlit run predictor\app.py`).
 
+**Totals:** [totals/](totals/README.md) predicts each game's total points and winner, compares them with the bookmaker's line, and keeps a track record of every prediction (`.venv\Scripts\streamlit run totals\app.py --server.port 8502`).
+
 ## How it fits together
 
 ```
@@ -268,6 +270,7 @@ nba/
 ├── .streamlit/config.toml         app settings: localhost only, no usage statistics
 ├── birthday-app/                  separate FastAPI app on the same database (see its README)
 ├── predictor/                     game and player predictions with XGBoost, and its Streamlit app
+├── totals/                        game totals against the bookmaker's line, and its Streamlit app
 ├── data/                          Parquet snapshot for the app (export job), not committed yet
 ├── sql/
 │   ├── 01_schema.sql              tables, schemas, indexes

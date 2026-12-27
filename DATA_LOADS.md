@@ -186,6 +186,7 @@ All commands run from the project folder: `C:\Users\andre\PycharmProjects\ajo\nb
 .venv\Scripts\python.exe src\run_job.py export
 .venv\Scripts\python.exe src\models\run_models.py
 .venv\Scripts\python.exe predictor\run.py predict      # use `all` instead of `predict` about once a week, to retrain
+.venv\Scripts\python.exe totals\run.py daily           # game totals vs the bookmaker; `train` about once a week, to retrain
 ```
 
 - With no season option, the season jobs load the **current season** (2026-27). They re-download it whole and upsert, so missing a few days is fine: one run catches up.
